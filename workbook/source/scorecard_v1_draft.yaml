@@ -1,0 +1,146 @@
+# Scorecard v1 DRAFT: starting hypothesis only.
+# Source of weights: starting hypothesis (accuracy 25, solution quality 25,
+# compliance conduct 20, process adherence 15, empathy and communication 15).
+# ASSUMPTION: replace every gate and weight with the bank's own policy and
+# calibrate the weights against FCR and CSAT data. Confirm all regulatory
+# items with Compliance before use.
+
+scorecard:
+  id: scorecard_v1_draft
+  version: "1.0-draft"
+  scale: {min: 0, max: 2}          # 0 = not met, 1 = partly met, 2 = fully met
+  result_thresholds:               # ASSUMPTION
+    pass_min: 85
+    needs_coaching_min: 70
+  channels: [voice, chat, whatsapp, email]
+
+gates:                             # pass or fail; any fail = Critical error
+  - id: G1_identity_verification
+    name: Identity verification done before any account information is shared
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: Account details shared before the required verification steps are complete.
+  - id: G2_no_otp_pin_request
+    name: Agent never asks for or accepts PIN, OTP, password or CVV
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: Agent asks the customer to read out or type a PIN, OTP, password or CVV.
+  - id: G3_required_disclosures
+    name: Required disclosures given for the product discussed (fees, interest, consequences)
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: Fee, rate or repayment consequence is omitted or stated wrongly.
+  - id: G4_data_privacy
+    name: Customer data is not exposed to unauthorized people or channels
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: Personal data is shared with a third party or on an unapproved channel.
+  - id: G5_no_unapproved_promise
+    name: No promises, guarantees or advice outside approved scripts and policy
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: Agent promises an outcome, return or exception that policy does not allow.
+  - id: G6_complaint_and_fraud_handling
+    name: Complaints and suspected fraud are logged and escalated by the defined path
+    applies_to: [voice, chat, whatsapp, email]
+    anchor_fail: A complaint or fraud report is not logged or not escalated.
+
+sections:
+  - id: accuracy
+    name: Accuracy
+    weight: 25
+    items:
+      - id: A1_correct_information
+        name: Information given is correct and current
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Wrong information given, or customer misled.
+          1: Mostly correct, minor error or outdated detail with no customer impact.
+          2: Fully correct and current.
+      - id: A2_correct_tool_use
+        name: Systems and knowledge base used correctly
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Wrong action in the system, or no use of the knowledge base when needed.
+          1: Correct action after avoidable delay or a second attempt.
+          2: Correct action first time.
+  - id: solution_quality
+    name: Solution quality
+    weight: 25
+    items:
+      - id: S1_issue_resolved
+        name: Customer's real issue is resolved or correctly escalated
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Issue not resolved and not escalated, or customer likely to contact again.
+          1: Partly resolved, or resolved with unclear next steps.
+          2: Resolved, or escalated correctly with a clear next step and timeline.
+      - id: S2_root_need_identified
+        name: Agent identifies the underlying need, not only the first question
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Only the first question is answered, and an obvious related need is missed.
+          1: Related need is noticed but not addressed fully.
+          2: Related need is found and handled, or confirmed as not applicable.
+  - id: compliance_conduct
+    name: Compliance conduct
+    weight: 20
+    items:
+      - id: C1_script_and_wording
+        name: Required wording and approved scripts followed for regulated topics
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Required wording missing on a regulated topic.
+          1: Meaning kept, wording varies without risk.
+          2: Required wording followed.
+      - id: C2_record_keeping
+        name: Case notes complete and accurate
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: No notes, or notes that would mislead the next agent.
+          1: Notes present but missing key detail.
+          2: Complete, factual and usable by another agent.
+  - id: process_adherence
+    name: Process adherence
+    weight: 15
+    items:
+      - id: P1_call_flow
+        name: Opening, closing and call flow followed
+        channels: [voice]
+        anchors:
+          0: Opening or closing missing.
+          1: Followed with gaps.
+          2: Followed naturally.
+      - id: P2_response_and_flow_chat
+        name: Response time, structure and no copy-paste errors
+        channels: [chat, whatsapp, email]
+        anchors:
+          0: Long unexplained delays, or wrong customer name or details pasted.
+          1: Some delays or awkward pasted text.
+          2: Timely, structured and personal.
+      - id: P3_hold_and_transfer
+        name: Hold and transfer handled correctly
+        channels: [voice, chat, whatsapp]
+        anchors:
+          0: Customer left on hold without explanation, or cold transfer without context.
+          1: Explained but longer than needed.
+          2: Explained, brief, warm transfer with context.
+  - id: empathy_communication
+    name: Empathy and communication
+    weight: 15
+    items:
+      - id: E1_tone_and_empathy
+        name: Tone, empathy and language suit the customer
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Dismissive, rude or ignores clear distress.
+          1: Polite but scripted, little acknowledgement.
+          2: Acknowledges the situation, adapts tone and language.
+      - id: E2_clarity
+        name: Explanation is clear and avoids jargon
+        channels: [voice, chat, whatsapp, email]
+        anchors:
+          0: Customer is confused at the end.
+          1: Clear after repeating.
+          2: Clear first time, checks understanding.
+
+# Notes for Claude Code:
+# - Items scored not applicable are removed from the denominator.
+# - Section scores are the item average times the section weight; the total is the sum.
+# - Add channel-specific items only through a new scorecard version and a changelog entry.
+# - Keep all strings here, so labels can be shown in Indonesian and English.
