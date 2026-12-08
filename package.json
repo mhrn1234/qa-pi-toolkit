@@ -4,7 +4,9 @@
   "private": true,
   "description": "Contact center QA and process improvement toolkit: Google Sheets workbook, Apps Script sync and an offline phone app.",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "build": "node scripts/build_apps_script.js && node scripts/build_app_defaults.js"
   },
   "license": "UNLICENSED"
 }
