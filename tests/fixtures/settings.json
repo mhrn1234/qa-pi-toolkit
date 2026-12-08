@@ -1,0 +1,22 @@
+{
+ "pass_min": 85,
+ "coaching_min": 70,
+ "sl_target": 0.8,
+ "sl_seconds": 20,
+ "shrinkage": 0.3,
+ "occupancy_cap": 0.85,
+ "interval_min": 30,
+ "chat_concurrency": 2,
+ "email_concurrency": 1,
+ "calib_target": 0.85,
+ "calib_exact_target": 0.7,
+ "recheck_per_week": 5,
+ "qa_coverage_target": 0.02,
+ "repeat_window_days": 7,
+ "complaint_deadline_days": "",
+ "complaint_ack_days": "",
+ "retention_months": "",
+ "csat_top_box": 4,
+ "dsat_max": 2,
+ "manager_code": "MGR"
+}

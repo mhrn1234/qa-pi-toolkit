@@ -358,7 +358,7 @@ def build(synth: Path, out: Path):
     wb = Workbook()
     wb.remove(wb.active)
     order = [
-        "Read me", "Summary", "Evaluations", "Calibration", "Calibration data", "Metrics log",
+        "Read me", "Summary", "Evaluations", "Recheck queue", "Calibration", "Calibration data", "Metrics log",
         "Capacity calculator", "Capacity scenarios", "Plan 30-60-90", "Stakeholders",
         "Scorecard", "Scorecard changelog", "Settings", "Labels", "Synthetic data", "Sync log",
     ]
@@ -707,6 +707,14 @@ def build(synth: Path, out: Path):
     write_table(sd, ["SYNTHETIC: " + c if i == 0 else c for i, c in enumerate(inter.columns)],
                 inter.itertuples(index=False, name=None))
 
+    # Recheck queue (the workbook script draws it)
+    write_table(ws["Recheck queue"], ["eval_id", "analyst", "date", "channel", "agent_code", "selection", "drawn_at", "status", "done_at"], [],
+                widths=[12, 9, 11, 10, 11, 10, 17, 9, 17])
+    ws["Recheck queue"]["K1"] = ("Random rows are drawn each Monday by the workbook script. To recheck a specific evaluation, add its eval_id "
+                                 "with selection Targeted and status Open. Targeted rechecks stay out of bias and kappa.")
+    add_list_validation(ws["Recheck queue"], "F2:F2000", ["Random", "Targeted"])
+    add_list_validation(ws["Recheck queue"], "H2:H2000", ["Open", "Done"])
+
     # Sync log
     write_table(ws["Sync log"], ["time", "device", "direction", "records", "note"], [], widths=[20, 14, 10, 9, 60])
 
@@ -857,6 +865,20 @@ def build(synth: Path, out: Path):
     rm.column_dimensions["A"].width = 120
 
     wb.save(out)
+    fx = HERE.parent / "tests" / "fixtures"
+    fx.mkdir(parents=True, exist_ok=True)
+    (fx / "scorecard.json").write_text(json.dumps([dict(zip(sc_cols, [r[k] for k in ["code", "item_id", "name_en", "name_id", "type", "channels", "weight", "group", "anchor_low", "anchor_mid", "anchor_high", "na_allowed", "version"]])) for r in card], indent=1))
+    (fx / "evaluations.json").write_text(json.dumps([{k: v for k, v in r.items() if v != ""} for r in all_rows], default=str))
+    (fx / "sessions.json").write_text(json.dumps([{"session_id": r.session_id, "session_date": (date(2026, 11, 3) + timedelta(days=7 * (int(r.session_id[1:]) - 1))).isoformat(), "interaction_ref": r.interaction_id, "evaluator": r.evaluator_id, "item": r.code, "score": r.value, "reference": ""} for r in cal.itertuples()], default=str))
+    dump = {}
+    for name in ["Evaluations", "Recheck queue", "Settings", "Scorecard", "Labels", "Calibration data", "Calibration",
+                 "Capacity scenarios", "Sync log"]:
+        rows_ = [[c.value for c in r] for r in ws[name].iter_rows(max_row=ws[name].max_row, max_col=max(ws[name].max_column, 1))]
+        if name == "Scorecard":
+            rows_ = rows_[: len(card) + 1]
+        dump[name] = rows_
+    (fx / "workbook.json").write_text(json.dumps(dump, default=str))
+    (fx / "settings.json").write_text(json.dumps({k: v for k, _, v, *_ in SETTINGS}, indent=1))
     return sheets_formulas, {"eval_rows": len(all_rows), "metric_rows": len(mrows), "calib_rows": len(cal)}
 
 
